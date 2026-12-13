@@ -143,8 +143,11 @@ jobs:
               Get-Content $errFile -ErrorAction SilentlyContinue
               exit 1
             }
-            Write-Host "handshake: $handshake"
             $hs = $handshake | ConvertFrom-Json
+            # Register the token as a mask before anything might echo it, and
+            # never print $handshake itself -- it's the raw JSON containing it.
+            Write-Host "::add-mask::$($hs.token)"
+            Write-Host "handshake received, port=$($hs.port)"
             $base = "http://127.0.0.1:$($hs.port)"
             $headers = @{ Authorization = "Bearer $($hs.token)" }
 

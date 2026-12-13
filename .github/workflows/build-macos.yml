@@ -108,10 +108,12 @@ jobs:
             cat sidecar.err >&2
             exit 1
           fi
-          echo "handshake: $handshake"
-
           port="$(echo "$handshake" | jq -r '.port')"
           token="$(echo "$handshake" | jq -r '.token')"
+          # Register the token as a mask before anything might echo it, and
+          # never print $handshake itself -- it's the raw JSON containing it.
+          echo "::add-mask::$token"
+          echo "handshake received, port=$port"
           base="http://127.0.0.1:$port"
           auth=(-H "Authorization: Bearer $token")
 

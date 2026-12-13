@@ -2,6 +2,8 @@
 ephemeral per-launch token, never in URL/logs)."""
 from __future__ import annotations
 
+import hmac
+
 from fastapi import Depends, Header, HTTPException, Request
 
 from ..config import Settings
@@ -19,5 +21,5 @@ def verify_token(
     if authorization is None or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="missing bearer session token")
     token = authorization.removeprefix("Bearer ").strip()
-    if token != settings.session_token:
+    if not hmac.compare_digest(token, settings.session_token):
         raise HTTPException(status_code=401, detail="invalid session token")
